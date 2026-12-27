@@ -1,367 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>For My Yara 🌸</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        :root {
-            --pink-bg-1: #fff0f5;
-            --pink-bg-2: #ffe3ec;
-            --pink-bg-3: #ffc2d4;
-            --pink-env: #ff8fab;
-            --pink-env-dark: #fb6f92;
-            --pink-env-flap: #ffb3c6;
-            --pink-accent: #d6336c;
-            --pink-soft: #fff8fa;
-            --text-dark: #59253a;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, var(--pink-bg-1) 0%, var(--pink-bg-2) 50%, var(--pink-bg-3) 100%);
-            font-family: 'Quicksand', sans-serif;
-            color: var(--text-dark);
-            overflow-x: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-        .bg-decor {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            background-image: radial-gradient(#ff8fab 1px, transparent 1px);
-            background-size: 30px 30px;
-            opacity: 0.25;
-        }
-        #envelope-screen {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            width: 100%;
-            padding: 20px;
-            z-index: 10;
-            transition: opacity 0.8s ease, transform 0.8s ease;
-        }
-        .tap-hint {
-            font-family: 'Dancing Script', cursive;
-            font-size: 1.8rem;
-            color: var(--pink-accent);
-            margin-bottom: 35px;
-            animation: pulse 2s infinite;
-            text-align: center;
-        }
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); opacity: 0.85; }
-            50% { transform: scale(1.06); opacity: 1; }
-        }
-        .envelope-wrapper {
-            position: relative;
-            width: 320px;
-            height: 220px;
-            cursor: pointer;
-            transition: transform 0.3s ease;
-        }
-        .envelope-wrapper:hover { transform: translateY(-5px); }
-        .envelope {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            background-color: var(--pink-env);
-            border-radius: 0 0 16px 16px;
-            box-shadow: 0 15px 35px rgba(214, 51, 108, 0.25);
-        }
-        .lace-border {
-            position: absolute;
-            inset: -8px;
-            border: 6px dotted #ffffff;
-            border-radius: 20px;
-            pointer-events: none;
-            z-index: 5;
-            filter: drop-shadow(0 2px 4px rgba(214, 51, 108, 0.2));
-        }
-        .lace-inner {
-            position: absolute;
-            inset: 6px;
-            border: 2px dashed rgba(255, 255, 255, 0.85);
-            border-radius: 12px;
-            pointer-events: none;
-            z-index: 5;
-        }
-        .letter-preview {
-            position: absolute;
-            bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 88%;
-            height: 85%;
-            background: var(--pink-soft);
-            border-radius: 10px;
-            z-index: 2;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Dancing Script', cursive;
-            font-size: 1.7rem;
-            color: var(--pink-accent);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid #ffd6e0;
-        }
-        .envelope-front {
-            position: absolute;
-            inset: 0;
-            z-index: 3;
-            pointer-events: none;
-            overflow: hidden;
-            border-radius: 0 0 16px 16px;
-        }
-        .envelope-front::before {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            border-left: 160px solid var(--pink-env-dark);
-            border-right: 160px solid var(--pink-env-dark);
-            border-top: 115px solid transparent;
-            border-bottom: 105px solid var(--pink-env);
-        }
-        .envelope-flap {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 0;
-            height: 0;
-            border-left: 160px solid transparent;
-            border-right: 160px solid transparent;
-            border-top: 125px solid var(--pink-env-flap);
-            transform-origin: top;
-            transition: transform 0.7s ease, z-index 0.3s ease;
-            z-index: 4;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
-        }
-        .envelope-flap::after {
-            content: '';
-            position: absolute;
-            top: -125px;
-            left: -154px;
-            width: 308px;
-            height: 120px;
-            background: radial-gradient(circle at 10px 10px, transparent 6px, rgba(255,255,255,0.75) 7px, rgba(255,255,255,0.75) 9px, transparent 10px);
-            background-size: 20px 20px;
-            clip-path: polygon(0 0, 100% 0, 50% 100%);
-            opacity: 0.7;
-        }
-        .wax-seal {
-            position: absolute;
-            top: 102px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 48px;
-            height: 48px;
-            background: radial-gradient(circle at 30% 30%, #ff4d6d, #c9184a);
-            border-radius: 50%;
-            z-index: 6;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.3rem;
-            box-shadow: 0 4px 10px rgba(201, 24, 74, 0.4), inset 0 0 0 3px rgba(255,255,255,0.3);
-            transition: opacity 0.4s ease, transform 0.4s ease;
-        }
-        .envelope-wrapper.open .envelope-flap { transform: rotateX(180deg); z-index: 1; }
-        .envelope-wrapper.open .wax-seal { opacity: 0; transform: translateX(-50%) scale(0.5); }
-        .envelope-wrapper.open .letter-preview { transform: translate(-50%, -95px); }
-        .flower-particle {
-            position: fixed;
-            pointer-events: none;
-            z-index: 999;
-            font-size: 2rem;
-            animation: flowerBurst var(--duration) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes flowerBurst {
-            0% { transform: translate(0, 0) scale(0.3) rotate(0deg); opacity: 1; }
-            70% { opacity: 1; }
-            100% { transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot)); opacity: 0; }
-        }
-        #main-content {
-            display: none;
-            width: 100%;
-            max-width: 680px;
-            padding: 30px 18px 60px;
-            z-index: 10;
-            animation: fadeInUp 1s ease forwards;
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .page-card {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(10px);
-            border-radius: 24px;
-            padding: 35px 28px;
-            margin-bottom: 28px;
-            box-shadow: 0 12px 30px rgba(251, 111, 146, 0.16);
-            border: 2px solid #ffe5ec;
-            position: relative;
-            text-align: center;
-        }
-        .page-card::before {
-            content: '❀ ❁ ❀';
-            display: block;
-            color: #ff8fab;
-            font-size: 1rem;
-            letter-spacing: 8px;
-            margin-bottom: 15px;
-            opacity: 0.8;
-        }
-        .title-script {
-            font-family: 'Dancing Script', cursive;
-            font-size: 2.7rem;
-            color: var(--pink-accent);
-            margin-bottom: 12px;
-            line-height: 1.2;
-        }
-        .subtitle-love {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.55rem;
-            font-style: italic;
-            font-weight: 600;
-            color: #a4133c;
-            margin-bottom: 8px;
-        }
-        .section-heading {
-            font-family: 'Dancing Script', cursive;
-            font-size: 2.1rem;
-            color: var(--pink-accent);
-            margin-bottom: 16px;
-        }
-        .audio-box {
-            background: linear-gradient(135deg, #fff0f5, #ffe5ec);
-            padding: 18px;
-            border-radius: 16px;
-            border: 1.5px dashed #ff8fab;
-            margin-top: 10px;
-        }
-        audio { width: 100%; max-width: 420px; margin-top: 8px; accent-color: #d6336c; }
-        .video-wrapper {
-            width: 100%;
-            border-radius: 18px;
-            overflow: hidden;
-            border: 3px solid #ffb3c6;
-            box-shadow: 0 8px 20px rgba(214, 51, 108, 0.15);
-            background: #ffe5ec;
-            margin: 15px 0;
-        }
-        video { width: 100%; display: block; max-height: 450px; object-fit: cover; }
-        .caption-text {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.35rem;
-            font-style: italic;
-            font-weight: 600;
-            color: #800f2f;
-            margin: 18px 0;
-        }
-        .photos-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-            margin-top: 15px;
-        }
-        .photo-frame {
-            background: white;
-            padding: 8px 8px 22px 8px;
-            border-radius: 12px;
-            box-shadow: 0 6px 15px rgba(214, 51, 108, 0.15);
-<!DOCTYPE html>
-<html lang="en">
-<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>For My Yara</title>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:linear-gradient(135deg,#fff0f5,#ffe3ec,#ffc2d4);font-family:'Quicksand',sans-serif;color:#59253a;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#env-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;width:100%;padding:20px;transition:opacity .7s}
-.hint{font-family:'Dancing Script',cursive;font-size:1.8rem;color:#d6336c;margin-bottom:35px}
-.wrap{position:relative;width:300px;height:200px;cursor:pointer}
-.env{position:relative;width:100%;height:100%;background:#ff8fab;border-radius:0 0 16px 16px;box-shadow:0 15px 35px rgba(214,51,108,.25)}
-.lace{position:absolute;inset:-8px;border:6px dotted #fff;border-radius:20px;z-index:5;pointer-events:none}
-.lace2{position:absolute;inset:6px;border:2px dashed rgba(255,255,255,.85);border-radius:12px;z-index:5;pointer-events:none}
-.prev{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:88%;height:85%;background:#fff8fa;border-radius:10px;z-index:2;display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:1.7rem;color:#d6336c;transition:transform .8s}
-.front{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;border-radius:0 0 16px 16px}
-.front::before{content:'';position:absolute;bottom:0;left:0;border-left:150px solid #fb6f92;border-right:150px solid #fb6f92;border-top:105px solid transparent;border-bottom:95px solid #ff8fab}
-.flap{position:absolute;top:0;left:0;width:0;height:0;border-left:150px solid transparent;border-right:150px solid transparent;border-top:115px solid #ffb3c6;transform-origin:top;transition:transform .7s;z-index:4}
-.seal{position:absolute;top:92px;left:50%;transform:translateX(-50%);width:46px;height:46px;background:radial-gradient(#ff4d6d,#c9184a);border-radius:50%;z-index:6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;transition:opacity .4s}
+body{min-height:100vh;background:linear-gradient(180deg,#fff0f5 0%,#ffe0eb 50%,#ffc8dd 100%);font-family:'Quicksand',sans-serif;color:#59253a;overflow-x:hidden}
+#env-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;transition:.7s}
+.hint{font-family:'Dancing Script',cursive;font-size:1.9rem;color:#c9184a;margin-bottom:35px}
+.wrap{position:relative;width:300px;height:195px;cursor:pointer;transform:rotate(-3deg);transition:.4s}
+.wrap:hover{transform:rotate(0deg) scale(1.03)}
+.env{position:relative;width:100%;height:100%;background:linear-gradient(135deg,#ff8fab,#fb6f92);border-radius:16px;box-shadow:0 18px 35px rgba(201,24,74,.25)}
+.lace{position:absolute;inset:-8px;border:6px dotted #fff;border-radius:22px;z-index:5;pointer-events:none}
+.prev{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:86%;height:82%;background:#fff8fa;border-radius:10px;z-index:2;display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:1.7rem;color:#c9184a;transition:.8s}
+.flap{position:absolute;top:0;left:0;border-left:150px solid transparent;border-right:150px solid transparent;border-top:112px solid #ffb3c6;transform-origin:top;transition:.7s;z-index:4}
+.seal{position:absolute;top:90px;left:50%;transform:translateX(-50%);width:46px;height:46px;background:radial-gradient(#ff4d6d,#a4133c);border-radius:50%;z-index:6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:.4s}
 .wrap.open .flap{transform:rotateX(180deg);z-index:1}
 .wrap.open .seal{opacity:0}
 .wrap.open .prev{transform:translate(-50%,-85px)}
-.flower{position:fixed;pointer-events:none;z-index:999;animation:burst var(--d) ease-out forwards}
-@keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.3) rotate(var(--r));opacity:0}}
-#main{display:none;width:100%;max-width:650px;padding:30px 18px 60px}
-.card{background:rgba(255,255,255,.9);border-radius:24px;padding:32px 24px;margin-bottom:25px;box-shadow:0 12px 30px rgba(251,111,146,.16);border:2px solid #ffe5ec;text-align:center}
-.card::before{content:'❀ ❁ ❀';display:block;color:#ff8fab;letter-spacing:8px;margin-bottom:12px}
-.t1{font-family:'Dancing Script',cursive;font-size:2.6rem;color:#d6336c;margin-bottom:10px}
-.t2{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-style:italic;color:#a4133c}
-.h2{font-family:'Dancing Script',cursive;font-size:2.1rem;color:#d6336c;margin-bottom:15px}
-.abox{background:#fff0f5;padding:15px;border-radius:16px;border:1.5px dashed #ff8fab}
-audio,video{width:100%;max-width:420px;border-radius:12px}
-.cap{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-style:italic;color:#800f2f;margin:16px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
-.pframe{background:#fff;padding:8px 8px 20px;border-radius:12px;border:1px solid #ffd6e0}
-.pframe img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
-.paper{background:#fffbfc;border:2px solid #ffb3c6;border-radius:20px;padding:28px 22px;text-align:left}
-.lbody{font-family:'Cormorant Garamond',serif;font-size:1.25rem;line-height:1.8;color:#4a1c2f}
-.lbody p{margin-bottom:16px}
-.sign{font-family:'Dancing Script',cursive;font-size:1.85rem;color:#d6336c;margin-top:20px;text-align:right}
-.btn{margin-top:18px;padding:13px 34px;background:linear-gradient(135deg,#ff758f,#d6336c);color:#fff;font-size:1rem;font-weight:600;border:none;border-radius:50px;cursor:pointer}
-@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.flower{position:fixed;pointer-events:none;z-index:999;animation:burst 2.2s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.4) rotate(360deg);opacity:0}}
+#main{display:none;width:100%;max-width:480px;margin:0 auto;padding:50px 22px 80px;text-align:center}
+.sec{margin-bottom:55px}
+.t1{font-family:'Dancing Script',cursive;font-size:3.2rem;color:#b51748;line-height:1.1}
+.pill{display:inline-block;margin-top:18px;padding:11px 30px;background:#b51748;color:#fff0f5;border-radius:30px;font-size:.82rem;letter-spacing:1.5px;box-shadow:0 8px 20px rgba(181,23,72,.22)}
+.h2{font-family:'Dancing Script',cursive;font-size:2.3rem;color:#b51748;margin-bottom:20px}
+.cassette{background:#fff8f0;border:2.5px solid #b51748;border-radius:20px;padding:20px 18px;box-shadow:0 12px 28px rgba(181,23,72,.15)}
+.cas-label{background:#f497b6;color:#fff;font-size:.75rem;letter-spacing:2.5px;padding:6px;border-radius:10px;margin-bottom:16px;font-weight:600}
+.reels{display:flex;justify-content:space-around;align-items:center;background:#59253a;padding:16px;border-radius:14px;margin-bottom:16px}
+.reel{width:50px;height:50px;border-radius:50%;border:6px dashed #fff8f0;background:#ffc8dd}
+.spin{animation:rot 3s linear infinite}
+@keyframes rot{100%{transform:rotate(360deg)}}
+.controls{display:flex;align-items:center;gap:12px}
+.pbtn{width:40px;height:40px;border-radius:50%;background:#b51748;color:#fff;border:none;cursor:pointer;font-size:1rem;flex-shrink:0}
+.bar{flex:1;height:5px;background:#ffd6e0;border-radius:5px;overflow:hidden}
+.prog{width:0%;height:100%;background:#b51748;transition:width .2s}
+.vid-box{border-radius:18px;overflow:hidden;box-shadow:0 12px 28px rgba(181,23,72,.2);background:#000}
+video{width:100%;display:block}
+.cap{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-style:italic;color:#6d213c;margin:22px 0}
+.pol-grid{display:flex;justify-content:center;gap:16px;margin-top:20px}
+.pol{background:#fff;padding:8px 8px 26px;box-shadow:0 10px 22px rgba(181,23,72,.16);width:48%;border-radius:4px}
+.pol:first-child{transform:rotate(-3.5deg)}.pol:last-child{transform:rotate(3.5deg)}
+.pol img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.letter-box{background:#fffaf5;padding:32px 22px;border-radius:16px;border:6px double #f497b6;outline:4px dotted #fff;box-shadow:0 12px 30px rgba(181,23,72,.15);text-align:left}
+.lbody{font-family:'Cormorant Garamond',serif;font-size:1.22rem;line-height:1.8;color:#4a1c2f}
+.lbody p{margin-bottom:15px}
+.sign{font-family:'Dancing Script',cursive;font-size:1.9rem;color:#b51748;margin-top:18px;text-align:right}
+.btn{margin-top:28px;padding:13px 36px;background:#b51748;color:#fff;font-size:1rem;border:none;border-radius:50px;cursor:pointer;box-shadow:0 8px 20px rgba(181,23,72,.25)}
 </style>
 </head>
 <body>
 <div id="env-screen">
-<div class="hint">Tap to open your letter 🌸</div>
+<div class="hint">open me! 🌸</div>
 <div class="wrap" id="env" onclick="openEnv()">
 <div class="lace"></div>
 <div class="env">
-<div class="lace2"></div>
 <div class="prev">For my babe ♡</div>
-<div class="front"></div>
 <div class="flap"></div>
 <div class="seal">🌹</div>
 </div>
 </div>
 </div>
 <div id="main">
-<div class="card">
+<div class="sec">
 <h1 class="t1">for my babe.</h1>
-<p class="t2">i love u now and forever.</p>
+<div class="pill">i love u now and forever.</div>
 </div>
-<div class="card">
-<h2 class="h2">our song 🎵</h2>
-<div class="abox"><audio controls><source src="song.mp3" type="audio/mpeg"></audio></div>
+<div class="sec">
+<h2 class="h2">our song</h2>
+<div class="cassette">
+<div class="cas-label">FOR MY YARA ♡</div>
+<div class="reels"><div class="reel" id="r1"></div><div class="reel" id="r2"></div></div>
+<div class="controls">
+<button class="pbtn" id="pbtn" onclick="toggleAudio()">▶</button>
+<div class="bar"><div class="prog" id="prog"></div></div>
 </div>
-<div class="card">
-<h2 class="h2">us in another universe ✨</h2>
-<video controls playsinline><source src="video.mp4" type="video/mp4"></video>
+<audio id="aud" ontimeupdate="updProg()"><source src="song.mp3" type="audio/mpeg"></audio>
+</div>
+</div>
+<div class="sec">
+<h2 class="h2">us in another universe</h2>
+<div class="vid-box"><video controls playsinline><source src="video.mp4" type="video/mp4"></video></div>
 <p class="cap">“Across two screens, somehow still together.”</p>
-<div class="grid">
-<div class="pframe"><img src="photo1.jpg" alt="1"></div>
-<div class="pframe"><img src="photo2.jpg" alt="2"></div>
+<div class="pol-grid">
+<div class="pol"><img src="photo1.jpg"></div>
+<div class="pol"><img src="photo2.jpg"></div>
 </div>
 </div>
-<div class="card">
-<div class="paper">
+<div class="sec">
+<div class="letter-box">
 <h2 class="h2" style="text-align:center">for my yara</h2>
 <div class="lbody">
 <p>i don't think u realize how many little moments of my day have u in them. sometimes i'll be listening to a song and wish u were right beside me hearing it too, or find myself opening our playlist just because it feels nice knowing it's ours i love having u around more than i could ever explain.</p>
@@ -375,35 +104,35 @@ audio,video{width:100%;max-width:420px;border-radius:12px}
 </div>
 </div>
 <script>
-let opened=false;
-function flowers(){
-const f=['🌹','🌸','🌷','🌺','💐','✨'];
-for(let i=0;i<40;i++){
-const e=document.createElement('div');
-e.className='flower';e.innerText=f[Math.floor(Math.random()*f.length)];
-e.style.left='50%';e.style.top='50%';
-const a=Math.random()*6.28,d=120+Math.random()*300;
-e.style.setProperty('--x',Math.cos(a)*d+'px');
-e.style.setProperty('--y',(Math.sin(a)*d-80)+'px');
-e.style.setProperty('--r',(Math.random()*720-360)+'deg');
-e.style.setProperty('--d',(1.4+Math.random()*1.1)+'s');
-e.style.fontSize=(1.5+Math.random()*1.4)+'rem';
-document.body.appendChild(e);setTimeout(()=>e.remove(),2500);
-}}
+let o=false;
 function openEnv(){
-if(opened)return;opened=true;
+if(o)return;o=true;
 document.getElementById('env').classList.add('open');
-setTimeout(flowers,300);
+for(let i=0;i<40;i++){
+const e=document.createElement('div');e.className='flower';
+e.innerText=['🌹','🌸','🌷','🌺','💐'][i%5];e.style.left='50%';e.style.top='50%';
+const a=Math.random()*6.28,d=110+Math.random()*280;
+e.style.setProperty('--x',Math.cos(a)*d+'px');e.style.setProperty('--y',(Math.sin(a)*d-70)+'px');
+e.style.fontSize='1.8rem';document.body.appendChild(e);setTimeout(()=>e.remove(),2200);
+}
 setTimeout(()=>{
-const s=document.getElementById('env-screen');s.style.opacity='0';
-setTimeout(()=>{s.style.display='none';document.getElementById('main').style.display='block';window.scrollTo(0,0);},600);
-},1200);
+document.getElementById('env-screen').style.display='none';
+document.getElementById('main').style.display='block';window.scrollTo(0,0);
+},1400);
+}
+function toggleAudio(){
+const a=document.getElementById('aud'),b=document.getElementById('pbtn'),r1=document.getElementById('r1'),r2=document.getElementById('r2');
+if(a.paused){a.play();b.innerText='⏸';r1.classList.add('spin');r2.classList.add('spin');}
+else{a.pause();b.innerText='▶';r1.classList.remove('spin');r2.classList.remove('spin');}
+}
+function updProg(){
+const a=document.getElementById('aud');
+if(a.duration)document.getElementById('prog').style.width=(a.currentTime/a.duration*100)+'%';
 }
 function again(){
 document.getElementById('main').style.display='none';
 document.getElementById('env').classList.remove('open');
-const s=document.getElementById('env-screen');s.style.display='flex';
-setTimeout(()=>s.style.opacity='1',50);opened=false;window.scrollTo(0,0);
+document.getElementById('env-screen').style.display='flex';o=false;window.scrollTo(0,0);
 }
 </script>
 </body>
